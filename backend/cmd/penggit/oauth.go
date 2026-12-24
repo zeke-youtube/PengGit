@@ -74,6 +74,9 @@ func oauth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	check(!secure || u.Verified, 403, "Verify email first")
+	// Chromium sends Origin: null on form posts under no-referrer. Keep
+	// consent posts same-origin and omit the referrer on the loopback hop.
+	w.Header().Set("Referrer-Policy", "same-origin")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' http://127.0.0.1:*")
 	var scope, challenge, state, redirect string

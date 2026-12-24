@@ -73,3 +73,12 @@ CREATE INDEX IF NOT EXISTS inbox_user ON inbox(user);
 CREATE INDEX IF NOT EXISTS discussions_repo ON discussions(repo,kind);
 CREATE INDEX IF NOT EXISTS comments_thread ON comments(thread);
 PRAGMA user_version=3;
+CREATE TABLE IF NOT EXISTS approvals(
+ thread INTEGER REFERENCES discussions ON DELETE CASCADE,author TEXT,sha TEXT,
+ PRIMARY KEY(thread,author)
+);
+CREATE TRIGGER IF NOT EXISTS remove_org AFTER DELETE ON orgs BEGIN
+ DELETE FROM members WHERE target='@'||OLD.name;
+ DELETE FROM inbox WHERE path='/api/orgs/'||OLD.name||'/members';
+END;
+PRAGMA user_version=4;

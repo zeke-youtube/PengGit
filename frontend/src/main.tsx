@@ -47,6 +47,7 @@ import {
 } from "./core";
 import {
   Auth,
+  authLink,
   Dashboard,
   SettingsPage,
   Create,
@@ -109,7 +110,7 @@ function Header() {
             </NavLink>
           ))}
           {!user && (
-            <Link className="compact" to="/login">
+            <Link className="compact" to={authLink("/login")}>
               {t("Sign in")}
             </Link>
           )}
@@ -129,7 +130,9 @@ function Header() {
                   ...JSON.parse(user.prefs || "{}"),
                   theme: next,
                 }),
-              }).catch((e) => alert(e.message));
+              })
+                .then(() => location.reload())
+                .catch((e) => alert(e.message));
           }}
         >
           {theme === "system" ? (
@@ -155,10 +158,10 @@ function Header() {
           </>
         ) : (
           <>
-            <Link className="wide" to="/login">
+            <Link className="wide" to={authLink("/login")}>
               {t("Sign in")}
             </Link>
-            <Link className="btn primary" to="/register">
+            <Link className="btn primary" to={authLink("/register")}>
               {t("Get started")}
             </Link>
           </>

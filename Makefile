@@ -15,6 +15,7 @@ test: server
 	python3 tests/integration.py
 	python3 tests/accounts.py
 	python3 tests/backup.py -v
+	python3 tests/recovery.py
 test-helper: server
 	python3 tests/helper.py
 lint:

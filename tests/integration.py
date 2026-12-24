@@ -173,6 +173,14 @@ def exercise(tmp, origin):
     git("push", secret, "HEAD:refs/heads/collab", token=share, reject=True)
     owner.request(team + "members", dict(name="snow", role="write"))
     git("push", secret, "HEAD:refs/heads/collab", token=share)
+    before_review = git("show-ref", cwd=private)
+    pr = guest.request(team + "pulls", dict(title="Review branch", base="main", head="collab"))[0]
+    guest.request(team + "pulls", dict(id=pr["id"], action="approve"), 403)
+    owner.request(team + "pulls", dict(id=pr["id"], action="approve"))
+    assert guest.request(team + "pulls")[0]["approvals"] == [{"author": "ice", "sha": second}]
+    assert owner.request(team + "compare?base=main&ref=collab")["sha"] == second
+    assert git("show-ref", cwd=private) == before_review
+    print("PASS commit-specific review, comparison, no ref changes")
     owner.request(team + "members", dict(name="snow", role=""))
     git("ls-remote", secret, token=share, reject=True)
     tokens = {t["name"]: t for t in owner.request("tokens")}

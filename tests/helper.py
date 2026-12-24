@@ -36,6 +36,22 @@ def browser(url):
     query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
     assert query["code_challenge_method"] == ["S256"]
     assert query["client_id"] == ["penggit-cli"]
+    if os.environ.get("TEST_BROWSER") == "chromium":
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            app = pw.chromium.launch(executable_path=shutil.which("chromium"))
+            page = app.new_page()
+            page.set_default_timeout(10000)
+            page.goto(url)
+            page.fill('input[name=name]', 'ice')
+            page.fill('input[name=password]', os.environ["TEST_PASSWORD"])
+            page.click('form button')
+            with page.expect_response(lambda res: res.request.method == "POST" and "/oauth/authorize" in res.url) as result:
+                page.click('button[value="' + os.environ["TEST_DECISION"] + '"]')
+            assert result.value.status == 303
+            page.wait_for_url(lambda address: not address.startswith(origin + "/"))
+            app.close()
+        return
     client = Client(origin)
     client.request("login", dict(name="ice", password=os.environ["TEST_PASSWORD"]))
     consent(client, url, os.environ["TEST_DECISION"])
@@ -48,11 +64,11 @@ def check(directory, origin):
     client.request("repos", dict(name="sample", private=True, branch="main"))
     env = dict(HOME=str(directory), PATH=os.environ["PATH"], GIT_TERMINAL_PROMPT="0",
                GIT_CONFIG_NOSYSTEM="1", TEST_ORIGIN=origin, TEST_PASSWORD=password,
-               TEST_DECISION="allow")
+               TEST_DECISION="allow", TEST_BROWSER=os.environ.get("TEST_BROWSER",""))
 
     def git(*args, deny=False):
         result = subprocess.run(["git", *args], cwd=directory, env=env,
-                                capture_output=True, timeout=25)
+                                capture_output=True, timeout=45)
         assert (result.returncode != 0) == deny, f"Unexpected result for git {args[0]}"
         return result.stdout
 

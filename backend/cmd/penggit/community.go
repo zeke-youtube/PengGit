@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"net/http"
 	"os"
@@ -8,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func community(w http.ResponseWriter, r *http.Request, u User, p string, in Input) {
@@ -85,6 +87,13 @@ func community(w http.ResponseWriter, r *http.Request, u User, p string, in Inpu
 			a = append(a, M{"name": name, "role": role})
 		})
 		respond(w, a)
+	case strings.HasPrefix(p, "orgs/") && strings.HasSuffix(p, "/delete") && post:
+		name := strings.TrimSuffix(p[5:], "/delete")
+		check(in.Confirm == name && scalar("SELECT owner FROM orgs WHERE name=?", name) == n, 403, "Owner and confirmation required")
+		check(scalar("SELECT id FROM repos WHERE owner=?", name) == "", 409, "Delete owned repositories first")
+		execSQL("DELETE FROM orgs WHERE name=?", name)
+		audit(n + " deleted organization " + name)
+		respond(w, M{})
 	case strings.HasPrefix(p, "orgs/") && strings.HasSuffix(p, "/members"):
 		name := strings.TrimSuffix(p[5:], "/members")
 		members(w, r, "@"+name, n, scalar("SELECT owner FROM orgs WHERE name=?", name) == n || scalar("SELECT role FROM members WHERE target=? AND name=? AND pending=0", "@"+name, n) == "admin", in)
@@ -100,11 +109,49 @@ func community(w http.ResponseWriter, r *http.Request, u User, p string, in Inpu
 		fail(w, 404, "Unknown API endpoint")
 	}
 }
+
+// Bind reviews to a concrete commit. Only exact, existing branch names are
+// accepted, and no Git reference is written by the discussion service.
+func reviewHead(r *http.Request, repo Repo, head, base string) string {
+	select {
+	case gitSlots <- struct{}{}:
+		defer func() { <-gitSlots }()
+	default:
+		check(false, 503, "Git busy")
+	}
+	gitLock.RLock()
+	defer gitLock.RUnlock()
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	defer cancel()
+	v := revision{ctx, gitPath(repo), &snapshot{}}
+	check(v.refs() == nil, 503, "Repository unavailable")
+	resolve := func(name string) string {
+		for _, branch := range v.Branches {
+			if branch == name {
+				out, e := v.run("rev-parse", "--verify", "--end-of-options", "refs/heads/"+branch+"^{commit}")
+				if e == nil && hashPattern.MatchString(strings.TrimSpace(out)) {
+					return strings.TrimSpace(out)
+				}
+			}
+		}
+		check(false, 400, "Choose an existing branch")
+		return ""
+	}
+	check(base != head, 400, "Choose distinct branches")
+	resolve(base)
+	return resolve(head)
+}
 func threads(w http.ResponseWriter, r *http.Request, repo Repo, n, kind string, in Input) {
 	if r.Method == "POST" {
 		check(len(in.Title) <= 256 && len(in.Body) <= 50000 && len(in.Label) <= 64 && len(in.Assignee) <= 40 && len(in.Base)+len(in.Head) <= 400, 400, "Discussion too long")
 		manager := repo.Role == "owner" || repo.Role == "admin" || repo.Role == "write"
+		if in.Assignee != "" {
+			check(scalar("SELECT name FROM users WHERE name=? AND suspended=0", in.Assignee) != "" && byID(repo.ID, in.Assignee).Role != "", 400, "Assign to a repository member")
+		}
 		if in.ID == nil || in.ID == float64(0) {
+			if kind == "pulls" {
+				reviewHead(r, repo, in.Head, in.Base)
+			}
 			check(strings.TrimSpace(in.Title) != "" && (kind == "issues" || in.Head != "" && in.Base != ""), 400, "Missing title or comparison")
 			check(manager || in.Assignee == "" && in.Label == "", 403, "Write role required for assignment and labels")
 			execSQL("INSERT INTO discussions(repo,kind,author,title,body,label,assignee,base,head) VALUES(?,?,?,?,?,?,?,?,?)", repo.ID, kind, n, in.Title, in.Body, in.Label, in.Assignee, in.Base, in.Head)
@@ -118,7 +165,12 @@ func threads(w http.ResponseWriter, r *http.Request, repo Repo, n, kind string, 
 			case "comment", "approve":
 				if in.Action == "approve" {
 					check(kind == "pulls" && manager && n != author, 403, "Independent writer required")
-					in.Body = "Approved • " + in.Body
+					var head, base string
+					check(db.QueryRow("SELECT head,base FROM discussions WHERE id=? AND closed=0", in.ID).Scan(&head, &base) == nil, 409, "Pull request is closed")
+					sha := reviewHead(r, repo, head, base)
+					execSQL("INSERT OR REPLACE INTO approvals(thread,author,sha) VALUES(?,?,?)", in.ID, n, sha)
+					audit(n + " approved " + repo.Owner + "/" + repo.Name + " " + sha)
+					break
 				}
 				check(strings.TrimSpace(in.Body) != "", 400, "Enter a comment")
 				execSQL("INSERT INTO comments(thread,author,body) VALUES(?,?,?)", in.ID, n, in.Body)
@@ -131,7 +183,7 @@ func threads(w http.ResponseWriter, r *http.Request, repo Repo, n, kind string, 
 			}
 		}
 		execSQL(`INSERT INTO inbox(user,text,repo) SELECT name,?,? FROM users WHERE name<>? AND coalesce(json_extract(prefs,'$.notifications'),1) AND
- (name=? OR name=(SELECT owner FROM orgs WHERE name=?) OR name IN (SELECT name FROM members WHERE target=? AND pending=0))`, n+" updated "+repo.Owner+"/"+repo.Name+" "+kind, repo.ID, n, repo.Owner, repo.Owner, repo.ID)
+ (name=? OR name=(SELECT owner FROM orgs WHERE name=?) OR name IN (SELECT name FROM members WHERE target IN (?,?) AND pending=0))`, n+" updated "+repo.Owner+"/"+repo.Name+" "+kind, repo.ID, n, repo.Owner, repo.Owner, repo.ID, "@"+repo.Owner)
 	}
 	a := []M{}
 	each("SELECT id,title,author,body,label,assignee,base,head,closed FROM discussions WHERE repo=? AND kind=? ORDER BY id DESC LIMIT 100", []any{repo.ID, kind}, func(row *sql.Rows) {
@@ -149,6 +201,15 @@ func threads(w http.ResponseWriter, r *http.Request, repo Repo, n, kind string, 
 			comments = append(comments, M{"author": author, "body": body})
 		})
 		item["comments"] = comments
+		approvals := []M{}
+		if kind == "pulls" {
+			each("SELECT author,sha FROM approvals WHERE thread=?", []any{item["id"]}, func(row *sql.Rows) {
+				var author, sha string
+				must(row.Scan(&author, &sha))
+				approvals = append(approvals, M{"author": author, "sha": sha})
+			})
+		}
+		item["approvals"] = approvals
 	}
 	respond(w, a)
 }

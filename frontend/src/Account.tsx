@@ -20,6 +20,17 @@ import {
   type Repo,
 } from "./core";
 
+export function returnPath() {
+  const path = new URLSearchParams(location.search).get("next") || "";
+  return /^\/(?![\/\\\s])/.test(path) &&
+    new URL(path, location.origin).origin === location.origin
+    ? path
+    : "";
+}
+export function authLink(path: string) {
+  const next = returnPath();
+  return next ? path + "?next=" + encodeURIComponent(next) : path;
+}
 export function Auth({ action: a }: { action: string }) {
   const [sent, set] = useState(false);
   const params = new URLSearchParams(location.search);
@@ -32,7 +43,7 @@ export function Auth({ action: a }: { action: string }) {
       verify: "Verify email",
     } as Record<string, string>
   )[a];
-  const next = params.get("next") || "";
+  const next = returnPath();
   return (
     <div className="auth">
       <div className="panel pad">
@@ -47,15 +58,7 @@ export function Auth({ action: a }: { action: string }) {
               await api("/" + a, { ...f, token: params.get("token") || "" });
               if (a === "forgot") set(true);
               else
-                go(
-                  a === "reset"
-                    ? "/login"
-                    : /^\/(?![\/\\\s])/.test(next) &&
-                        new URL(next, location.origin).origin ===
-                          location.origin
-                      ? next
-                      : "/dashboard",
-                );
+                go(a === "reset" ? authLink("/login") : next || "/dashboard");
             }}
           >
             {["register", "login"].includes(a) && (
@@ -97,12 +100,15 @@ export function Auth({ action: a }: { action: string }) {
                   label="Two-factor code (if enabled)"
                   autoComplete="one-time-code"
                 />
-                <Link to="/forgot">{t("Forgot password?")}</Link>
+                <Link to={authLink("/forgot")}>{t("Forgot password?")}</Link>
               </>
             )}
           </Form>
         )}
-        <Link className="btn mt-4" to={a === "login" ? "/register" : "/login"}>
+        <Link
+          className="btn mt-4"
+          to={authLink(a === "login" ? "/register" : "/login")}
+        >
           {t(a === "login" ? "Create account" : "Sign in")}
         </Link>
       </div>
@@ -325,6 +331,29 @@ export function Dashboard({ explore = false }) {
                   {["admin", "owner"].includes(o.role) && (
                     <Members path={"/orgs/" + o.name + "/members"} />
                   )}
+                  {o.role === "owner" && (
+                    <details>
+                      <summary className="danger">
+                        {t("Delete organization")}
+                      </summary>
+                      <Form
+                        title="Delete organization"
+                        danger
+                        onSave={(f) =>
+                          post("/orgs/" + o.name + "/delete", {
+                            confirm: f.confirm,
+                          })
+                        }
+                      >
+                        <Field
+                          name="confirm"
+                          label="Confirm organization name"
+                          pattern={o.name}
+                          required
+                        />
+                      </Form>
+                    </details>
+                  )}
                 </details>
               ))}
               <Form
@@ -406,16 +435,15 @@ export function Metadata({ repo }: { repo?: Repo }) {
 }
 function Tokens() {
   const repos = useData<Repo[]>("/repos");
-  const tokens =
-    useData<
-      {
-        name: string;
-        id: string;
-        scope: string;
-        expires: number;
-        last: number;
-      }[]
-    >("/tokens");
+  const tokens = useData<
+    {
+      name: string;
+      id: string;
+      scope: string;
+      expires: number;
+      last: number;
+    }[]
+  >("/tokens");
   const [secret, set] = useState("");
   return (
     <>

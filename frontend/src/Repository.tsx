@@ -71,6 +71,7 @@ type Thread = {
   base: string;
   head: string;
   closed: boolean;
+  approvals: { author: string; sha: string }[];
   comments: { author: string; body: string }[];
   author: string;
 };
@@ -119,6 +120,7 @@ function Discussions({
 }) {
   const { val, error } = useData<Thread[]>(url);
   const me = useContext(Account);
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const manager = ["admin", "owner", "write"].includes(repo.role);
   const body = (
     <label>
@@ -158,7 +160,13 @@ function Discussions({
       )}
       {!val.length && <p>{t("No discussions yet.")}</p>}
       {val.map((d) => (
-        <details key={d.id}>
+        <details
+          key={d.id}
+          onToggle={(e) => {
+            const open = e.currentTarget.open;
+            setExpanded((state) => ({ ...state, [d.id]: open }));
+          }}
+        >
           <summary>
             #{d.id} {d.title} · {t(d.closed ? "Closed" : "Open")}
           </summary>
@@ -171,15 +179,23 @@ function Discussions({
               <p>
                 {d.head} → {d.base}
               </p>
-              <Diff
-                url={
-                  url.slice(0, -5) +
-                  "compare?base=" +
-                  enc(d.base) +
-                  "&ref=" +
-                  enc(d.head)
-                }
-              />
+              {d.approvals?.map(({ author, sha }) => (
+                <p key={author + sha}>
+                  <ShieldCheck className="inline" /> {author} ·{" "}
+                  {t("Approved commit")} <code>{sha}</code>
+                </p>
+              ))}
+              {expanded[d.id] && (
+                <Diff
+                  url={
+                    url.slice(0, -5) +
+                    "compare?base=" +
+                    enc(d.base) +
+                    "&ref=" +
+                    enc(d.head)
+                  }
+                />
+              )}
               <p>{t("Merge locally using Git.")}</p>
             </>
           )}

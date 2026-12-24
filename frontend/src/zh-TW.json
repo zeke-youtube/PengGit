@@ -190,5 +190,8 @@
   "Something went wrong. Please try again.": "發生錯誤，請再試一次。",
   "The service is temporarily unavailable.": "服務暫時無法使用。",
   "Try sending a smaller request.": "請嘗試傳送較小的要求。",
-  "Update the welcome screen": "更新歡迎畫面"
+  "Update the welcome screen": "更新歡迎畫面",
+  "Confirm organization name": "確認組織名稱",
+  "Delete organization": "刪除組織",
+  "Approved commit": "已核准的提交"
 }

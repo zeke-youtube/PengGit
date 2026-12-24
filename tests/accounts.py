@@ -126,6 +126,10 @@ def test(tmp):
         assert root.request("me")["admin"]
         root.request("admin", dict(action="limit", value=120))
         other.register("seal")
+        root.request("orgs", dict(name="temporary"))
+        other.request("orgs/temporary/delete", dict(confirm="temporary"), 403)
+        root.request("orgs/temporary/delete", dict(confirm="temporary"))
+        assert root.request("orgs") == []
         root.request("orgs", dict(name="antarctic"))
         root.request("orgs/antarctic/members", dict(name="seal", role="write"))
         other.request("orgs/antarctic/members", dict(action="accept"))

@@ -253,7 +253,7 @@ func main() {
 	db.SetMaxOpenConns(32)
 	var version int
 	must(db.QueryRow("PRAGMA user_version").Scan(&version))
-	if version > 3 {
+	if version > 4 {
 		panic("database requires newer PengGit")
 	}
 	tx, e := db.Begin()
