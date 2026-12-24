@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+/data/
+/backups/
+/bin/
+node_modules/
+dist/
+*.db*
+*.sqlite*
+*.pem
+*.key
+*.log
+__pycache__/
+*.tsbuildinfo
+/backend/penggit
