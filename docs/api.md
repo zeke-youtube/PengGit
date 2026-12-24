@@ -16,6 +16,7 @@ All paths below are relative to the public origin. Browser endpoints use the pen
 | GET or POST /api/tokens | List metadata or supply name, scope (read or write), repo (ID or empty), days. Creation returns token once |
 | POST /api/revoke | Token id |
 | GET /api/explore, /api/repos | Public or personal repository list, at most 500 |
+| GET /api/usage | Account storage used and limit in bytes, including owned organizations |
 | GET /api/recent, /api/activity, /api/inbox | Recent repository access, operator-recorded actions and notifications |
 | POST /api/repos | name, owner, private boolean, description, branch. Returns the empty repository |
 | GET or POST /api/orgs | List or create by name |

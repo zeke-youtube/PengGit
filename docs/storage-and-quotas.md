@@ -4,7 +4,7 @@ Settings are positive decimal integers in the application environment. Missing, 
 
 | Variable | Default | Meaning |
 | --- | ---: | --- |
-| PENGGIT_USER_BYTES | 1073741824 | Stored bytes per owner namespace, including organizations as separate owners |
+| PENGGIT_USER_BYTES | 1073741824 | Total stored bytes per user, including all organizations they own |
 | PENGGIT_REPO_BYTES | 1073741824 | Stored bytes per repository |
 | PENGGIT_BLOB_BYTES | 52428800 | Uncompressed size per new blob |
 | PENGGIT_PUSH_BYTES | 94371840 | Maximum HTTP receive request and Git input pack bytes |

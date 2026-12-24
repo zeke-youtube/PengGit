@@ -137,6 +137,9 @@ def test(tmp):
         repo = root.request("repos", dict(owner="antarctic", name="station", private=True))
         path = "repos/antarctic/station"
         assert other.request(path)["role"] == "write"
+        assert root.request("usage")["used"] == other.request(path)["size"] > 0
+        assert other.request("usage")["used"] == 0
+        root.request("orgs/antarctic/delete", dict(confirm="antarctic"), 409)
         assert other.request("recent")[0]["id"] == repo["id"]
         other.request(path + "/settings", dict(name="oops"), 403)
         other.request(path + "/star", {})

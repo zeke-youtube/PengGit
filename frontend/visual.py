@@ -68,6 +68,7 @@ def check(temp):
         for route,name in [('/dashboard','dashboard'),('/settings','settings'),('/settings#tokens','tokens'),('/admin','admin'),('/penguin/aurora','repository'),('/penguin/aurora/blob/feature%2Fsky/src/main.ts','source'),('/penguin/aurora/commits/main','history'),('/penguin/aurora/commit/'+sha,'commit'),('/penguin/aurora/unknown','error-404')]:
             visit(route)
             snap(name)
+            if name=='dashboard':assert '/ 1.0 GiB' in p.inner_text('body')
             if name=='repository':assert p.get_by_text('Getting started',exact=True).is_visible()
             if name=='source':assert 'Southern lights' in p.inner_text('pre')
             if name=='history':assert sha in p.inner_text('body')

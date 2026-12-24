@@ -16,6 +16,12 @@ func community(w http.ResponseWriter, r *http.Request, u User, p string, in Inpu
 	n := u.Name
 	post := r.Method == "POST"
 	switch {
+	case p == "usage" && !post:
+		gitLock.RLock()
+		defer gitLock.RUnlock()
+		used, e := usage(n, "")
+		check(e == nil, 503, "Storage accounting unavailable")
+		respond(w, M{"used": used, "limit": gitLimit("USER_BYTES", 1<<30)})
 	case p == "recent" && !post:
 		respond(w, list(n, "recent"))
 	case p == "activity" && !post:

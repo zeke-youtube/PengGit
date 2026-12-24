@@ -45,7 +45,9 @@ export const size = (s: number) =>
     ? s + " B"
     : s < 1048576
       ? (s / 1024).toFixed(1) + " KiB"
-      : (s / 1048576).toFixed(1) + " MiB";
+      : s < 1073741824
+        ? (s / 1048576).toFixed(1) + " MiB"
+        : (s / 1073741824).toFixed(1) + " GiB";
 export const enc = encodeURIComponent;
 export const logo = "/assets/branding/logo.png";
 export const avatar = "/assets/branding/avatar-default.png";

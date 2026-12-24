@@ -98,9 +98,13 @@ func diskBytes(dir string) (int64, error) {
 
 func repoSize(repo Repo) int64 { n, _ := diskBytes(gitPath(repo)); return n }
 
-func remaining(repo Repo) (int64, error) {
-	left := gitLimit("USER_BYTES", 1<<30)
-	rows, e := db.Query("SELECT id FROM repos WHERE owner=? AND id<>?", repo.Owner, repo.ID)
+// Organizations consume their owner's account quota, including projects
+// created by delegated managers. The target store is counted by the hook.
+func usage(owner, exclude string) (int64, error) {
+	var used int64
+	rows, e := db.Query(`SELECT r.id FROM repos r LEFT JOIN orgs o ON r.owner=o.name
+ WHERE coalesce(o.owner,r.owner)=coalesce((SELECT owner FROM orgs WHERE name=?1),?1)
+ AND r.id<>?2`, owner, exclude)
 	if e != nil {
 		return 0, e
 	}
@@ -114,9 +118,14 @@ func remaining(repo Repo) (int64, error) {
 		if e != nil {
 			return 0, e
 		}
-		left -= n
+		used += n
 	}
-	return min(left, gitLimit("REPO_BYTES", 1<<30)), rows.Err()
+	return used, rows.Err()
+}
+
+func remaining(repo Repo) (int64, error) {
+	used, e := usage(repo.Owner, repo.ID)
+	return min(gitLimit("USER_BYTES", 1<<30)-used, gitLimit("REPO_BYTES", 1<<30)), e
 }
 
 func gitHTTP(w http.ResponseWriter, r *http.Request) {

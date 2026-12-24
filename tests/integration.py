@@ -234,6 +234,10 @@ def exercise(tmp, origin):
     (work / "random").write_bytes(os.urandom(820000))
     commit("Over combined quota")
     assert "storage quota" in git("push", "origin", "excess", token=write, reject=True)
+    owner.request("orgs", dict(name="nest"))
+    owner.request("repos", dict(owner="nest", name="overflow", private=True))
+    assert "storage quota" in git("push", origin + "/nest/overflow.git", "excess", token=write, reject=True)
+    print("PASS shared owner quota across personal and organization repositories")
     assert set(owner.request(base + "refs")["branches"]) == {"main", "w0", "w1"}
     print("PASS chunked upload, blob/count/request limits and repository/owner quotas")
 

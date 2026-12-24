@@ -222,6 +222,9 @@ export function Dashboard({ explore = false }) {
   const me = useContext(Account);
   const { val, error } = useData<Repo[]>(explore ? "/explore" : "/repos");
   const orgs = useData<Org[]>(explore ? "" : "/orgs");
+  const usage = useData<{ used: number; limit: number }>(
+    explore ? "" : "/usage",
+  );
   const recent = useData<Repo[]>(explore ? "" : "/recent");
   const activity = useData<string[]>(explore ? "" : "/activity");
   const inbox = useData<{ text: string; path: string }[]>(
@@ -297,7 +300,9 @@ export function Dashboard({ explore = false }) {
               </Link>
               <p>
                 {t("Storage used")} ·{" "}
-                {size(own.reduce((s, r) => s + r.size, 0))}
+                {usage.val
+                  ? size(usage.val.used) + " / " + size(usage.val.limit)
+                  : "—"}
               </p>
               <Link to="/settings">{t("Settings")}</Link>
             </div>
