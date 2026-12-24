@@ -65,6 +65,8 @@ Use the verification page shown by Git on another device. Sign in, enter the cod
 - If no browser opens, check that the host and scheme match exactly and that `git credential-oauth version` works in the same shell as Git. Check the browser launcher, or use device mode. Browser and client must share the same loopback interface for the desktop flow.
 - If Git repeatedly prompts, check repository membership, token scope, expiry and email verification. If using cached credentials, remove the relevant entry from the credential store and retry.
 - For unsupported clients and CI, create an expiring token in PengGit settings. Use a secure credential provider or CI secret facility. Keep secrets out of repository URLs, scripts and logs.
-- The Linux integration test uses a temporary data directory, isolated Git configuration, and the real helper v0.18.1. It runs private push and clone via PKCE and a private ls-remote via device flow. Python acts as a browser to sign in and submit consent. This test does not exercise an OS browser launcher, production HTTPS, the Cloudflare edge or a platform keychain.
+- The Linux integration test uses a temporary data directory, isolated Git configuration, and the real helper v0.18.1. It runs private push and clone via PKCE and a private ls-remote via device flow. By default a Python HTTP client signs in and submits consent. The optional Chromium path drives the actual sign-in and consent forms through Playwright. This test does not exercise an OS browser launcher, production HTTPS, the Cloudflare edge or a platform keychain.
 
 Run `make build` and then `python3 tests/helper.py` with the helper on PATH.
+
+For browser-level verification on Linux install Playwright for Python and Chromium, then run `TEST_BROWSER=chromium make test-helper`. The helper launches the test browser adapter in an isolated HOME. Device approval still uses the HTTP driver.
