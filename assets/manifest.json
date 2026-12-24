@@ -1,0 +1,784 @@
+[
+  {
+    "path": "branding/logo.png",
+    "width": 373,
+    "height": 354,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      250,
+      12,
+      664,
+      398
+    ],
+    "mask": "solid",
+    "bounds": [
+      279,
+      29,
+      650,
+      381
+    ]
+  },
+  {
+    "path": "branding/wordmark.png",
+    "width": 804,
+    "height": 226,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      667,
+      98,
+      1511,
+      373
+    ],
+    "mask": "glyph",
+    "bounds": [
+      678,
+      121,
+      1480,
+      345
+    ]
+  },
+  {
+    "path": "branding/logo-horizontal.png",
+    "width": 1203,
+    "height": 354,
+    "from_assets": [
+      "branding/logo.png",
+      "branding/wordmark.png"
+    ]
+  },
+  {
+    "path": "branding/logo-outline.png",
+    "width": 230,
+    "height": 220,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      644,
+      414,
+      893,
+      666
+    ],
+    "mask": "outline",
+    "bounds": [
+      653,
+      428,
+      881,
+      646
+    ]
+  },
+  {
+    "path": "branding/logo-navy.png",
+    "width": 230,
+    "height": 226,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      894,
+      409,
+      1154,
+      668
+    ],
+    "mask": "solid",
+    "bounds": [
+      904,
+      425,
+      1132,
+      649
+    ]
+  },
+  {
+    "path": "branding/mascot.png",
+    "width": 254,
+    "height": 181,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      80,
+      423,
+      383,
+      660
+    ],
+    "mask": "solid",
+    "bounds": [
+      113,
+      451,
+      365,
+      630
+    ]
+  },
+  {
+    "path": "branding/avatar-default.png",
+    "width": 229,
+    "height": 236,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      1403,
+      409,
+      1674,
+      684
+    ],
+    "mask": "solid",
+    "bounds": [
+      1427,
+      427,
+      1654,
+      661
+    ]
+  },
+  {
+    "path": "additional/logo-small.png",
+    "width": 237,
+    "height": 229,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      387,
+      414,
+      644,
+      671
+    ],
+    "mask": "solid",
+    "bounds": [
+      401,
+      428,
+      636,
+      655
+    ]
+  },
+  {
+    "path": "additional/code-tile.png",
+    "width": 222,
+    "height": 225,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      1154,
+      400,
+      1401,
+      681
+    ],
+    "mask": "solid",
+    "bounds": [
+      1169,
+      428,
+      1389,
+      651
+    ]
+  },
+  {
+    "path": "additional/penguin-tile.png",
+    "width": 144,
+    "height": 146,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      208,
+      706,
+      388,
+      884
+    ],
+    "mask": "solid",
+    "bounds": [
+      228,
+      723,
+      370,
+      867
+    ]
+  },
+  {
+    "path": "icons/repository.png",
+    "width": 177,
+    "height": 145,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      450,
+      709,
+      660,
+      884
+    ],
+    "mask": "glyph",
+    "bounds": [
+      470,
+      722,
+      645,
+      865
+    ]
+  },
+  {
+    "path": "icons/branch.png",
+    "width": 136,
+    "height": 144,
+    "sheet": "a_clean_high_resolution_brand_asset_sheet_on_a_wh.png",
+    "region": [
+      715,
+      705,
+      900,
+      885
+    ],
+    "mask": "glyph",
+    "bounds": [
+      738,
+      723,
+      872,
+      865
+    ]
+  },
+  {
+    "path": "icons/folder.png",
+    "width": 176,
+    "height": 152,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      28,
+      535,
+      232,
+      726
+    ],
+    "mask": "solid",
+    "bounds": [
+      43,
+      553,
+      217,
+      703
+    ]
+  },
+  {
+    "path": "icons/file.png",
+    "width": 134,
+    "height": 164,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      247,
+      530,
+      420,
+      730
+    ],
+    "mask": "solid",
+    "bounds": [
+      268,
+      550,
+      400,
+      712
+    ]
+  },
+  {
+    "path": "additional/avatar.png",
+    "width": 174,
+    "height": 177,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1492,
+      57,
+      1717,
+      268
+    ],
+    "mask": "solid",
+    "bounds": [
+      1520,
+      75,
+      1692,
+      250
+    ]
+  },
+  {
+    "path": "additional/phone.png",
+    "width": 218,
+    "height": 211,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1121,
+      502,
+      1378,
+      752
+    ],
+    "mask": "solid",
+    "bounds": [
+      1142,
+      520,
+      1358,
+      729
+    ]
+  },
+  {
+    "path": "additional/shield.png",
+    "width": 207,
+    "height": 221,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1446,
+      496,
+      1693,
+      751
+    ],
+    "mask": "solid",
+    "bounds": [
+      1467,
+      510,
+      1672,
+      729
+    ]
+  },
+  {
+    "path": "icons/search.png",
+    "width": 89,
+    "height": 87,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1074,
+      102,
+      1194,
+      225
+    ],
+    "mask": "glyph",
+    "bounds": [
+      1091,
+      122,
+      1178,
+      207
+    ]
+  },
+  {
+    "path": "icons/bell.png",
+    "width": 105,
+    "height": 105,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1310,
+      94,
+      1445,
+      223
+    ],
+    "mask": "glyph",
+    "bounds": [
+      1333,
+      104,
+      1436,
+      207
+    ]
+  },
+  {
+    "path": "icons/book.png",
+    "width": 97,
+    "height": 74,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      61,
+      340,
+      181,
+      450
+    ],
+    "mask": "glyph",
+    "bounds": [
+      72,
+      358,
+      167,
+      430
+    ]
+  },
+  {
+    "path": "icons/code.png",
+    "width": 99,
+    "height": 67,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      241,
+      345,
+      360,
+      445
+    ],
+    "mask": "glyph",
+    "bounds": [
+      254,
+      363,
+      351,
+      428
+    ]
+  },
+  {
+    "path": "icons/issue.png",
+    "width": 82,
+    "height": 82,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      419,
+      341,
+      532,
+      449
+    ],
+    "mask": "glyph",
+    "bounds": [
+      434,
+      355,
+      514,
+      435
+    ]
+  },
+  {
+    "path": "icons/pull.png",
+    "width": 76,
+    "height": 76,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      597,
+      344,
+      696,
+      447
+    ],
+    "mask": "glyph",
+    "bounds": [
+      611,
+      358,
+      685,
+      432
+    ]
+  },
+  {
+    "path": "icons/settings.png",
+    "width": 87,
+    "height": 86,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      762,
+      342,
+      878,
+      455
+    ],
+    "mask": "glyph",
+    "bounds": [
+      778,
+      355,
+      863,
+      439
+    ]
+  },
+  {
+    "path": "icons/readme.png",
+    "width": 72,
+    "height": 87,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      503,
+      576,
+      607,
+      690
+    ],
+    "mask": "glyph",
+    "bounds": [
+      519,
+      589,
+      589,
+      674
+    ]
+  },
+  {
+    "path": "icons/branch-alt.png",
+    "width": 56,
+    "height": 65,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1002,
+      346,
+      1087,
+      438
+    ],
+    "mask": "glyph",
+    "bounds": [
+      1018,
+      359,
+      1072,
+      422
+    ]
+  },
+  {
+    "path": "icons/down.png",
+    "width": 36,
+    "height": 23,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1231,
+      365,
+      1306,
+      416
+    ],
+    "mask": "glyph",
+    "bounds": [
+      1253,
+      382,
+      1287,
+      403
+    ]
+  },
+  {
+    "path": "additional/logo-alt.png",
+    "width": 257,
+    "height": 238,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      54,
+      21,
+      351,
+      299
+    ],
+    "mask": "solid",
+    "bounds": [
+      86,
+      36,
+      341,
+      272
+    ]
+  },
+  {
+    "path": "additional/wordmark-alt.png",
+    "width": 541,
+    "height": 150,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      352,
+      52,
+      925,
+      283
+    ],
+    "mask": "glyph",
+    "bounds": [
+      357,
+      93,
+      896,
+      241
+    ]
+  },
+  {
+    "path": "icons/success.png",
+    "width": 62,
+    "height": 62,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      122,
+      782,
+      206,
+      855
+    ],
+    "mask": "solid",
+    "bounds": [
+      133,
+      788,
+      193,
+      848
+    ]
+  },
+  {
+    "path": "icons/pending.png",
+    "width": 51,
+    "height": 59,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      366,
+      780,
+      441,
+      853
+    ],
+    "mask": "glyph",
+    "bounds": [
+      380,
+      789,
+      429,
+      846
+    ]
+  },
+  {
+    "path": "icons/warning.png",
+    "width": 59,
+    "height": 59,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      611,
+      781,
+      690,
+      855
+    ],
+    "mask": "solid",
+    "bounds": [
+      621,
+      789,
+      678,
+      846
+    ]
+  },
+  {
+    "path": "icons/failure.png",
+    "width": 60,
+    "height": 60,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      852,
+      780,
+      935,
+      855
+    ],
+    "mask": "solid",
+    "bounds": [
+      862,
+      789,
+      920,
+      847
+    ]
+  },
+  {
+    "path": "icons/skipped.png",
+    "width": 59,
+    "height": 58,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1100,
+      780,
+      1175,
+      850
+    ],
+    "mask": "solid",
+    "bounds": [
+      1110,
+      789,
+      1167,
+      845
+    ]
+  },
+  {
+    "path": "icons/dot-green.png",
+    "width": 43,
+    "height": 44,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1333,
+      783,
+      1400,
+      846
+    ],
+    "mask": "solid",
+    "bounds": [
+      1346,
+      794,
+      1387,
+      836
+    ]
+  },
+  {
+    "path": "icons/dot-amber.png",
+    "width": 45,
+    "height": 44,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1434,
+      781,
+      1500,
+      850
+    ],
+    "mask": "solid",
+    "bounds": [
+      1446,
+      794,
+      1489,
+      836
+    ]
+  },
+  {
+    "path": "icons/dot-red.png",
+    "width": 46,
+    "height": 45,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1536,
+      780,
+      1606,
+      850
+    ],
+    "mask": "solid",
+    "bounds": [
+      1550,
+      794,
+      1594,
+      837
+    ]
+  },
+  {
+    "path": "icons/dot-grey.png",
+    "width": 45,
+    "height": 44,
+    "sheet": "a_clean_white_background_asset_sheet_style_image.png",
+    "region": [
+      1638,
+      780,
+      1713,
+      850
+    ],
+    "mask": "solid",
+    "bounds": [
+      1655,
+      794,
+      1698,
+      836
+    ]
+  },
+  {
+    "path": "favicon/favicon-16.png",
+    "width": 16,
+    "height": 16,
+    "from_asset": "branding/logo.png"
+  },
+  {
+    "path": "favicon/favicon-32.png",
+    "width": 32,
+    "height": 32,
+    "from_asset": "branding/logo.png"
+  },
+  {
+    "path": "favicon/favicon-48.png",
+    "width": 48,
+    "height": 48,
+    "from_asset": "branding/logo.png"
+  },
+  {
+    "path": "favicon/favicon-64.png",
+    "width": 64,
+    "height": 64,
+    "from_asset": "branding/logo.png"
+  },
+  {
+    "path": "favicon/favicon-128.png",
+    "width": 128,
+    "height": 128,
+    "from_asset": "branding/logo.png"
+  },
+  {
+    "path": "favicon/apple-touch-icon.png",
+    "width": 180,
+    "height": 180,
+    "from_asset": "branding/logo.png"
+  },
+  {
+    "path": "favicon/favicon.ico",
+    "sizes": [
+      [
+        16,
+        16
+      ],
+      [
+        24,
+        24
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        48,
+        48
+      ],
+      [
+        64,
+        64
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "from_asset": "branding/logo.png"
+  }
+]
