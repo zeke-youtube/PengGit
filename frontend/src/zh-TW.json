@@ -178,5 +178,17 @@
   "Copy": "複製",
   "We couldn’t find this page.": "找不到此頁面。",
   "Sign in to continue.": "請先登入。",
-  "You need permission to view this page.": "需要權限才能檢視此頁面。"
+  "You need permission to view this page.": "需要權限才能檢視此頁面。",
+  "Check your request and try again.": "請檢查要求後再試一次。",
+  "Improve keyboard navigation": "改善鍵盤導覽",
+  "Newer": "較新",
+  "Older": "較舊",
+  "No backup recorded": "沒有備份記錄",
+  "Please wait before trying again.": "請稍候再試。",
+  "Remove member?": "確定要移除成員嗎？",
+  "Select a PNG, JPEG or WebP under 5 MB.": "請選擇小於 5 MB 的 PNG、JPEG 或 WebP。",
+  "Something went wrong. Please try again.": "發生錯誤，請再試一次。",
+  "The service is temporarily unavailable.": "服務暫時無法使用。",
+  "Try sending a smaller request.": "請嘗試傳送較小的要求。",
+  "Update the welcome screen": "更新歡迎畫面"
 }

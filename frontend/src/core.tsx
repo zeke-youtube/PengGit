@@ -123,6 +123,11 @@ export function Loading({ error }: { error?: number }) {
         >
           {t(error === 401 ? "Sign in" : "Return home")}
         </Link>
+        {error === 401 && (
+          <Link className="btn" to="/">
+            {t("Return home")}
+          </Link>
+        )}
         <button onClick={() => location.reload()}>{t("Retry")}</button>
       </div>
     </main>
