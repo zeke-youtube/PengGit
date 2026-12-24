@@ -156,7 +156,7 @@ func sendCode(name, email, kind string) error {
 	return deliver(email, "Complete your "+kind+" request within 30 minutes. Ignore this if unexpected.\r\n"+origin+"/"+kind+"?token="+token)
 }
 func available(name string) bool {
-	return allowed(name) && scalar("SELECT name FROM users WHERE name=? UNION SELECT name FROM orgs WHERE name=?", name, name) == ""
+	return allowed(name) && scalar("SELECT name FROM users WHERE name=? UNION SELECT name FROM orgs WHERE name=? UNION SELECT name FROM retired WHERE name=?", name, name, name) == ""
 }
 func api(w http.ResponseWriter, r *http.Request, p string, in Input) {
 	u := session(r)
@@ -270,6 +270,13 @@ func api(w http.ResponseWriter, r *http.Request, p string, in Input) {
 	case "resend":
 		check(!u.Verified && sendCode(n, u.Email, "verify") == nil, 400, "Unable to send verification")
 	case "profile":
+		var pref struct {
+			Avatar, Theme, Language, Zone string
+			Private, Notifications        bool
+		}
+		check(json.Unmarshal([]byte(in.Prefs), &pref) == nil && strings.HasPrefix(strings.TrimSpace(in.Prefs), "{") && (pref.Avatar == "" || strings.HasPrefix(pref.Avatar, "data:image/png;base64,") || strings.HasPrefix(pref.Avatar, "data:image/jpeg;base64,")), 400, "Invalid preferences or avatar")
+		_, zoneErr := time.LoadLocation(pref.Zone)
+		check(zoneErr == nil, 400, "Invalid time zone")
 		check(len(in.Bio) <= 500 && len(in.Prefs) <= 110000 && json.Valid([]byte(in.Prefs)), 400, "Invalid profile")
 		execSQL("UPDATE users SET bio=?,prefs=? WHERE name=?", in.Bio, in.Prefs, n)
 	case "totp":
@@ -301,6 +308,7 @@ func api(w http.ResponseWriter, r *http.Request, p string, in Input) {
 		check(in.Confirm == n, 400, "Confirm username")
 		authenticate(n, in.Password, in.Code)
 		check(scalar("SELECT id FROM repos WHERE owner=? UNION SELECT name FROM orgs WHERE owner=?", n, n) == "", 409, "Remove owned repositories and organizations first")
+		execSQL("INSERT OR IGNORE INTO retired VALUES(?)", n)
 		execSQL("DELETE FROM users WHERE name=?", n)
 		sign(w, r, "")
 		return
@@ -333,4 +341,5 @@ func revokeAll(n string) {
 	execSQL("DELETE FROM sessions WHERE name=?", n)
 	execSQL("DELETE FROM tokens WHERE user=?", n)
 	execSQL("DELETE FROM grants WHERE user=?", n)
+	execSQL("DELETE FROM devices WHERE user=?", n)
 }

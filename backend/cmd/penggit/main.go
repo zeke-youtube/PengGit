@@ -33,6 +33,7 @@ var db *sql.DB
 var dataDir, origin, web string
 var secure bool
 var mutation sync.Mutex
+var slots = make(chan struct{}, 64)
 var validName = regexp.MustCompile("^[a-z0-9]([a-z0-9_-]{0,37}[a-z0-9])?$")
 var validRepo = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$")
 
@@ -161,6 +162,13 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	if secure {
 		h.Set("Strict-Transport-Security", "max-age=31536000")
 	}
+	select {
+	case slots <- struct{}{}:
+		defer func() { <-slots }()
+	default:
+		http.Error(w, "Busy", 503)
+		return
+	}
 	p := r.URL.Path
 	if p == "/healthz" {
 		check(db.Ping() == nil, 503, "Database unavailable")
@@ -171,7 +179,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "Invalid host")
 		return
 	}
-	if strings.Contains(p, ".git/") {
+	if parts := strings.SplitN(p, "/", 4); len(parts) >= 3 && strings.HasSuffix(parts[2], ".git") {
 		if limited(r) {
 			http.Error(w, "Git rate limit exceeded", 429)
 			return
@@ -243,6 +251,11 @@ func main() {
 	must(err)
 	defer db.Close()
 	db.SetMaxOpenConns(32)
+	var version int
+	must(db.QueryRow("PRAGMA user_version").Scan(&version))
+	if version > 3 {
+		panic("database requires newer PengGit")
+	}
 	tx, e := db.Begin()
 	must(e)
 	_, e = tx.Exec(schema)

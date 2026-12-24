@@ -14,10 +14,28 @@ func community(w http.ResponseWriter, r *http.Request, u User, p string, in Inpu
 	n := u.Name
 	post := r.Method == "POST"
 	switch {
+	case p == "recent" && !post:
+		respond(w, list(n, "recent"))
+	case p == "activity" && !post:
+		a := []string{}
+		each("SELECT text FROM logs WHERE kind='audit' AND substr(text,22,length(?)+1)=?||' ' ORDER BY rowid DESC LIMIT 20", []any{n, n}, func(row *sql.Rows) { var line string; must(row.Scan(&line)); a = append(a, line) })
+		respond(w, a)
 	case p == "admin":
 		check(u.Admin, 403, "Administrator required")
 		if post {
 			switch in.Action {
+			case "disable", "enable":
+				id, _ := in.ID.(string)
+				repo := byID(id, n)
+				check(repo.ID != "" && in.Confirm == repo.Name, 400, "Confirm repository name")
+				gitLock.Lock()
+				defer gitLock.Unlock()
+				if in.Action == "disable" {
+					execSQL("INSERT OR IGNORE INTO disabled VALUES(?)", id)
+				} else {
+					execSQL("DELETE FROM disabled WHERE repo=?", id)
+				}
+				in.Name = repo.Owner + "/" + repo.Name
 			case "suspend", "restore":
 				check(in.Name != n && execSQL("UPDATE users SET suspended=? WHERE name=? AND admin=0", in.Action == "suspend", in.Name) == 1, 400, "Invalid account")
 				if in.Action == "suspend" {

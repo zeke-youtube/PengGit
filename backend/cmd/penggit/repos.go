@@ -9,6 +9,7 @@ import (
 )
 
 type Repo struct {
+	Disabled    bool   `json:"disabled"`
 	ID          string `json:"id"`
 	Owner       string `json:"owner"`
 	Name        string `json:"name"`
@@ -22,6 +23,7 @@ type Repo struct {
 }
 
 const projection = `SELECT r.id,r.owner,r.name,r.description,r.branch,r.private,
+ EXISTS(SELECT 1 FROM disabled WHERE repo=r.id) AS blocked,
  EXISTS(SELECT 1 FROM stars WHERE repo=r.id AND name=?1),
  (SELECT COUNT(*) FROM stars WHERE repo=r.id),
  CASE WHEN r.owner=?1 OR o.owner=?1 THEN 'owner'
@@ -33,7 +35,7 @@ const projection = `SELECT r.id,r.owner,r.name,r.description,r.branch,r.private,
  LEFT JOIN members g ON g.target='@'||o.name AND g.name=?1 AND g.pending=0 `
 
 func scan(s interface{ Scan(...any) error }) (repo Repo) {
-	e := s.Scan(&repo.ID, &repo.Owner, &repo.Name, &repo.Description, &repo.Branch, &repo.Private, &repo.Starred, &repo.Stars, &repo.Role)
+	e := s.Scan(&repo.ID, &repo.Owner, &repo.Name, &repo.Description, &repo.Branch, &repo.Private, &repo.Disabled, &repo.Starred, &repo.Stars, &repo.Role)
 	if e == sql.ErrNoRows {
 		return Repo{}
 	}
@@ -44,17 +46,23 @@ func byID(id, n string) Repo { return scan(db.QueryRow(projection+" WHERE r.id=?
 func lookup(owner, name, n string) Repo {
 	return scan(db.QueryRow(projection+" WHERE r.owner=?2 AND r.name=?3", n, owner, name))
 }
-func canSee(repo Repo) bool { return repo.ID != "" && (!repo.Private || repo.Role != "") }
+func canSee(repo Repo) bool {
+	return !repo.Disabled && repo.ID != "" && (!repo.Private || repo.Role != "")
+}
 func list(n, kind string) []Repo {
 	q := projection
+	order := " ORDER BY r.rowid DESC LIMIT 500"
 	switch kind {
+	case "recent":
+		q += " JOIN visits v ON v.repo=r.id AND v.user=?1 WHERE blocked=0 AND (access!='' OR r.private=0)"
+		order = " ORDER BY v.seen DESC LIMIT 10"
 	case "mine":
-		q += " WHERE access!='' OR (r.private=0 AND EXISTS(SELECT 1 FROM stars WHERE repo=r.id AND name=?1))"
+		q += " WHERE blocked=0 AND (access!='' OR (r.private=0 AND EXISTS(SELECT 1 FROM stars WHERE repo=r.id AND name=?1)))"
 	case "public":
-		q += " WHERE r.private=0"
+		q += " WHERE blocked=0 AND r.private=0"
 	}
 	a := []Repo{}
-	each(q+" ORDER BY r.rowid DESC LIMIT 500", []any{n}, func(row *sql.Rows) { a = append(a, scan(row)) })
+	each(q+order, []any{n}, func(row *sql.Rows) { a = append(a, scan(row)) })
 	for i := range a {
 		a[i].Size = repoSize(a[i])
 	}
@@ -131,6 +139,9 @@ func repository(w http.ResponseWriter, r *http.Request, u User, p string, in Inp
 	}
 	if !post {
 		if action == "" {
+			if n != "" {
+				execSQL("INSERT OR REPLACE INTO visits SELECT ?,id,? FROM repos WHERE id=?", n, now(), repo.ID)
+			}
 			repo.Size = repoSize(repo)
 			respond(w, repo)
 			return
@@ -152,6 +163,7 @@ func repository(w http.ResponseWriter, r *http.Request, u User, p string, in Inp
 		check(manager, 403, "Administrator required")
 		validateRepo(in)
 		check(execSQL("UPDATE OR IGNORE repos SET name=?,private=?,description=? WHERE id=?", in.Name, in.Private, in.Description, repo.ID) == 1, 409, "Name unavailable")
+		execSQL("UPDATE inbox SET path=?,text=? WHERE repo=? AND path!=''", "/api/repos/"+repo.Owner+"/"+in.Name+"/members", "Invitation to "+repo.Owner+"/"+in.Name, repo.ID)
 		audit(n + " changed metadata " + repo.ID)
 	case "delete":
 		check(repo.Role == "owner" && in.Confirm == repo.Name, 403, "Owner and confirmation required")
@@ -168,7 +180,11 @@ func repository(w http.ResponseWriter, r *http.Request, u User, p string, in Inp
 }
 func accept(w http.ResponseWriter, target, n string) {
 	check(execSQL("UPDATE members SET pending=0 WHERE target=? AND name=? AND pending=1", target, n) == 1, 404, "No invitation")
-	execSQL("DELETE FROM inbox WHERE user=? AND text=?", n, "Invitation to "+target)
+	if strings.HasPrefix(target, "@") {
+		execSQL("DELETE FROM inbox WHERE user=? AND path=?", n, "/api/orgs/"+target[1:]+"/members")
+	} else {
+		execSQL("DELETE FROM inbox WHERE user=? AND repo=? AND path!=''", n, target)
+	}
 	respond(w, M{})
 }
 func members(w http.ResponseWriter, r *http.Request, target, n string, manager bool, in Input) {
@@ -200,7 +216,11 @@ func members(w http.ResponseWriter, r *http.Request, target, n string, manager b
 				check(count < gitLimit("COLLABORATORS", 5), 409, "Collaborator limit reached")
 			}
 			execSQL("INSERT INTO members VALUES(?,?,?,1)", target, in.Name, in.Role)
-			execSQL("INSERT INTO inbox(user,text,path) VALUES(?,?,?)", in.Name, "Invitation to "+title, path)
+			var id any
+			if !strings.HasPrefix(target, "@") {
+				id = target
+			}
+			execSQL("INSERT INTO inbox(user,text,path,repo) VALUES(?,?,?,?)", in.Name, "Invitation to "+title, path, id)
 		}
 		audit(fmt.Sprintf("%s set membership %s %s %s", n, target, in.Name, in.Role))
 	}

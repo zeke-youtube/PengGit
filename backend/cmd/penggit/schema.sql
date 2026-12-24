@@ -52,3 +52,24 @@ CREATE TRIGGER IF NOT EXISTS cleanup AFTER DELETE ON repos BEGIN
  DELETE FROM tokens WHERE repo=OLD.id;
 END;
 PRAGMA user_version=1;
+CREATE TABLE IF NOT EXISTS consents(
+ verifier TEXT PRIMARY KEY,session TEXT REFERENCES sessions ON DELETE CASCADE,
+ challenge TEXT,redirect TEXT,scope TEXT,state TEXT,expires INTEGER
+);
+CREATE TABLE IF NOT EXISTS devices(
+ verifier TEXT PRIMARY KEY,code TEXT UNIQUE,scope TEXT,user TEXT REFERENCES users ON DELETE CASCADE,
+ status TEXT DEFAULT 'authorization_pending',expires INTEGER,polled INTEGER DEFAULT 0
+);
+PRAGMA user_version=2;
+CREATE TABLE IF NOT EXISTS disabled(repo TEXT PRIMARY KEY REFERENCES repos ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS retired(name TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS visits(
+ user TEXT REFERENCES users ON DELETE CASCADE,
+ repo TEXT REFERENCES repos ON DELETE CASCADE,seen INTEGER,
+ PRIMARY KEY(user,repo)
+);
+CREATE INDEX IF NOT EXISTS repos_owner ON repos(owner);
+CREATE INDEX IF NOT EXISTS inbox_user ON inbox(user);
+CREATE INDEX IF NOT EXISTS discussions_repo ON discussions(repo,kind);
+CREATE INDEX IF NOT EXISTS comments_thread ON comments(thread);
+PRAGMA user_version=3;
