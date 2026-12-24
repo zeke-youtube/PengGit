@@ -46,3 +46,16 @@ Use the [Cloudflare overlay](cloudflare-tunnel.md) for the public hostname. The 
 | `PENGGIT_OBJECTS`, `PENGGIT_COLLABORATORS` | Defaults 100000 objects and five collaborators. |
 
 Before upgrading, save the previous image, configuration and a [verified offline backup](backup-and-recovery.md). Run backups from the host as the owner of `./data`. Stop the application cleanly with the same Compose files used to launch. Rebuild and bring it back up, check health and test sign-in and Git using a disposable repository. Review dependency advisories, pin reviewed deployment images by digest and keep an independent copy of the released source. If rollback is necessary, restore into a fresh directory and switch its bind mount together with the matching image and configuration.
+
+## Isolated container verification
+
+For a standalone build, run `docker build -t penggit-build:verify .` using Docker BuildKit. In a build environment that uses a private TLS proxy, supply the approved public CA bundle as a temporary build secret. For example, if the host's public trust bundle includes the proxy CA, use `docker build --secret id=builder_ca,src=/etc/ssl/certs/ca-certificates.crt -t penggit-build:verify .`. No private key is needed. The optional mount provides trust to the npm and Go download steps only. It is absent from the runtime.
+
+Use the following smoke test on a Linux Docker host. The test creates temporary users and Git objects in a new isolated container with no external networking. Do not mount an existing data directory.
+
+```sh
+docker run --rm -i --init --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges --tmpfs /data:rw,exec,nosuid,uid=1000,gid=1000,mode=0700,size=128m \
+  --tmpfs /tmp:rw,noexec,nosuid,mode=1777,size=64m -e PENGGIT_SMOKE_TEST=temporary \
+  --entrypoint /bin/sh penggit-build:verify < tests/container.sh
+```
