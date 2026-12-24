@@ -1,0 +1,37 @@
+services:
+  penggit:
+    build: .
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 6m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2.0
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m,mode=1777
+    volumes:
+      - type: bind
+        source: ./data
+        target: /data
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:${PENGGIT_PORT:-8080}:${PENGGIT_PORT:-8080}"
+    environment:
+      PENGGIT_PORT: "${PENGGIT_PORT:-8080}"
+      PENGGIT_PUBLIC_URL: "${PENGGIT_PUBLIC_URL:-http://localhost:8080}"
+      PENGGIT_DATA_DIR: /data
+      PENGGIT_PRODUCTION: "0"
+      SMTP_ADDR: "${SMTP_ADDR:-}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      PENGGIT_USER_BYTES: "${PENGGIT_USER_BYTES:-1073741824}"
+      PENGGIT_REPO_BYTES: "${PENGGIT_REPO_BYTES:-1073741824}"
+      PENGGIT_BLOB_BYTES: "${PENGGIT_BLOB_BYTES:-52428800}"
+      PENGGIT_PUSH_BYTES: "${PENGGIT_PUSH_BYTES:-94371840}"
+      PENGGIT_OBJECTS: "${PENGGIT_OBJECTS:-100000}"
+      PENGGIT_COLLABORATORS: "${PENGGIT_COLLABORATORS:-5}"

@@ -1,0 +1,22 @@
+# Merge after docker-compose.yml using Compose 2.24.4 or later.
+services:
+  penggit:
+    ports: !reset []
+    environment:
+      PENGGIT_PRODUCTION: "1"
+      PENGGIT_PUBLIC_URL: "${PENGGIT_PUBLIC_URL:?Set the HTTPS public origin}"
+      PENGGIT_TRUST_CLOUDFLARE: "1"
+      SMTP_ADDR: "${SMTP_ADDR:?Configure a STARTTLS SMTP host and port}"
+      SMTP_FROM: "${SMTP_FROM:?Configure the sender}"
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:?Configure a tunnel token}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      penggit:
+        condition: service_healthy

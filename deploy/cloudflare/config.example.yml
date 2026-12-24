@@ -1,0 +1,10 @@
+# For locally-managed tunnels only. The token-based Compose deployment uses dashboard routes.
+tunnel: REPLACE_WITH_UUID
+credentials-file: /run/secrets/tunnel.json
+ingress:
+  - hostname: git.pikastudio.org
+    service: http://penggit:8080
+    originRequest:
+      connectTimeout: 10s
+      disableChunkedEncoding: false
+  - service: http_status:404
