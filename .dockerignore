@@ -25,3 +25,9 @@
 !assets/favicon/
 !assets/favicon/*.png
 !assets/favicon/*.ico
+frontend/node_modules
+frontend/dist
+assets/originals
+assets/README.md
+assets/preview.html
+assets/manifest.json
